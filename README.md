@@ -1,44 +1,67 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Web.
+# Free-Hand (AulaAir)
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+**Hands-free presentation and slide controller** built for the **GDG Arequipa DevFest** hackathon, combining a **Kotlin Multiplatform (Compose Multiplatform)** cross-platform presenter app with real-time **MediaPipe & OpenCV** hand-gesture tracking.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-    - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-    - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-      For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-      the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-      Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-      folder is the appropriate location.
+## ✨ Overview
 
-### Running the apps
+Free-Hand lets speakers and educators control slides, laser-point, and interact with a presentation canvas completely hands-free using webcam hand-landmark detection:
+- **Real-time hand tracking & gesture recognition** powered by MediaPipe `HandLandmarker` (`hand_landmarker.task`) and OpenCV
+- **Cross-platform presenter UI** built with Compose Multiplatform targeting Web (Kotlin/Wasm & JS), Android, and iOS
+- **Interactive slide canvas & teacher HUD** with live hand-skeleton telemetry, laser pointer coordinates, pinch detection, and swipe navigation
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and
-options:
+## 🏗️ Architecture & Key Components
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- Web app:
-    - Wasm target (faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
-    - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+| Path | Role |
+|------|------|
+| `shared/` (`com.example.hakatron`) | Shared KMP logic and Compose Multiplatform UI across all targets |
+| ├─ `App.kt` | Main Compose Multiplatform application entry point |
+| ├─ `PlatformHandTracker.kt` | Multiplatform `expect` / `actual` camera & `LiveHandTelemetry` contract |
+| ├─ `HandSkeletonMath.kt` | Hand landmark geometry and skeleton math utilities |
+| ├─ `LectureModels.kt` | Slide, lecture, and `TeacherGesture` state models |
+| ├─ `SlideCanvasComponents.kt` | Presentation slide canvas and pointer/annotation UI |
+| └─ `TeacherHudComponents.kt` | Live gesture HUD and hand-tracking overlay components |
+| `androidApp/` | Android application entry point |
+| `iosApp/` | iOS SwiftUI wrapper for the Compose Multiplatform UI |
+| `webApp/` | Web application targeting Kotlin/Wasm and Kotlin/JS |
+| `hands_free_teacher.py` | Standalone Python desktop controller using OpenCV, MediaPipe, and PyAutoGUI |
+| `hand_landmarker.task` | Pre-trained MediaPipe HandLandmarker model file |
 
-### Running tests
+## 🛠️ Tech Stack
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+- **Kotlin Multiplatform & Compose Multiplatform** (Kotlin `2.4.21`, Compose `1.12.2`)
+- **Targets:** Android, iOS (SwiftUI host), Web (Kotlin/Wasm & JS)
+- **Computer Vision & Desktop Control:** Python 3, MediaPipe Tasks (`HandLandmarker`), OpenCV (`opencv-python`), PyAutoGUI
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- Web tests:
-    - Wasm target: `./gradlew :shared:wasmJsTest`
-    - JS target: `./gradlew :shared:jsTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+## 🚀 Getting Started
 
----
+### Kotlin Multiplatform App
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+- **Web (Wasm — recommended for modern browsers):**
+  ```bash
+  ./gradlew :webApp:wasmJsBrowserDevelopmentRun
+  ```
+- **Web (JS):**
+  ```bash
+  ./gradlew :webApp:jsBrowserDevelopmentRun
+  ```
+- **Android:**
+  ```bash
+  ./gradlew :androidApp:assembleDebug
+  ```
+- **iOS:** Open the `iosApp/` directory in Xcode and run on a simulator or device.
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack
-channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+### Python Desktop Gesture Controller
+
+```bash
+pip install mediapipe opencv-python pyautogui
+python hands_free_teacher.py
+```
+
+### Running Tests
+
+```bash
+./gradlew :shared:testAndroidHostTest
+./gradlew :shared:wasmJsTest
+./gradlew :shared:jsTest
+./gradlew :shared:iosSimulatorArm64Test
+```
